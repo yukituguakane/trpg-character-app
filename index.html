@@ -83,7 +83,7 @@ for(const [id,number] of [['Kyoshiro',1],['Alice',2],['Retasu',3],['Raika',4]]){
 }
 
 // Start with no sample memory items. Memories can be added by users later.
-const memories=[];
+let memories=[];
 
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -370,10 +370,10 @@ function syncAllDraftFromDOM(){
 function renderMemories(){
   $('memoryGrid').innerHTML=memories.length?memories.map(m=>{
     const names=m.owners.map(id=>characters[id]?.name||id).join('・');
-    return `<article class="memory"><h3>${esc(m.title)}</h3><div class="who">取得者：${esc(names)}</div><div class="memo">${esc(m.memo)}</div><div class="memory-actions"><button type="button" class="btn edit-memory" data-memory-id="${m.id}">編集</button><button type="button" class="btn remove-memory danger" data-memory-id="${m.id}">削除</button></div></article>`;
+    return `<article class="memory"><h3>${esc(m.title)}</h3><div class="who">取得者：${esc(names)}</div><div class="memo">${esc(m.memo)}</div><div class="memory-actions"><button type="button" class="btn edit-memory" data-memory-id="${esc(m.id)}">編集</button><button type="button" class="btn remove-memory danger" data-memory-id="${esc(m.id)}">削除</button></div></article>`;
   }).join(''):`<article class="memory"><h3>思い出の品はまだありません</h3><div class="small">「＋思い出の品を追加」から登録できます。</div></article>`;
   document.querySelectorAll('.edit-memory').forEach(b=>b.addEventListener('click',()=>openMemoryForm(b.dataset.memoryId)));
-  document.querySelectorAll('.remove-memory').forEach(b=>b.addEventListener('click',()=>{const i=memories.findIndex(m=>m.id===b.dataset.memoryId);if(i>=0){memories.splice(i,1);renderMemories();renderSelection();renderCharacter();}}));
+  document.querySelectorAll('.remove-memory').forEach(b=>b.addEventListener('click',()=>removeMemory(b.dataset.memoryId)));
   $('addMemory').onclick=()=>openMemoryForm(null);}
 function openMemoryForm(id){
   const m=id?memories.find(x=>x.id===id):{id:null,owners:[state.selectedCharacterId],title:'',memo:''};
@@ -381,13 +381,56 @@ function openMemoryForm(id){
   $('memoryForm').classList.remove('hidden');
   $('memoryForm').innerHTML=`<h3 style="margin-top:0">${id?'思い出の品を編集':'思い出の品を追加'}</h3><div class="memory-form"><div class="edit-field full"><span class="label">取得者（2人でも全員でも可）</span><div class="memory-owner-list">${checks}</div></div><label class="edit-field full"><span class="label">品物名</span><input id="memoryTitle" value="${esc(m.title)}"></label><label class="edit-field full"><span class="label">自由記述メモ</span><textarea id="memoryMemo">${esc(m.memo)}</textarea></label></div><div class="savebar"><button type="button" class="btn" id="cancelMemory">キャンセル</button><button type="button" class="btn save" id="saveMemory">保存</button></div>`;
   $('cancelMemory').onclick=()=>{$('memoryForm').classList.add('hidden');$('memoryForm').innerHTML='';};
-  $('saveMemory').onclick=()=>{
+  $('saveMemory').onclick=async()=>{
     const owners=[...document.querySelectorAll('.memory-owner-check:checked')].map(x=>x.value);
-    const next={id:m.id||'m'+Date.now(),owners,title:$('memoryTitle').value.trim(),memo:$('memoryMemo').value.trim()};
+    const next={id:m.id||crypto.randomUUID(),owners,title:$('memoryTitle').value.trim(),memo:$('memoryMemo').value.trim()};
     if(!owners.length){alert('取得者を1人以上選んでください。');return;}
     if(!next.title){$('memoryTitle').focus();return;}
-    if(id){const i=memories.findIndex(x=>x.id===id);if(i>=0)memories[i]=next;}else memories.push(next);
-    $('memoryForm').classList.add('hidden');$('memoryForm').innerHTML='';renderMemories();renderSelection();renderCharacter();};
+    const password=prompt('取得者のいずれかのキャラクターパスワードを入力してください。');
+    if(password===null)return;
+    if(!password.trim()){alert('パスワードが入力されていません。');return;}
+    const saveButton=$('saveMemory');
+    saveButton.disabled=true;
+    saveButton.textContent='保存中…';
+    try{
+      const response=await fetch(id
+        ?`${API_BASE}/api/memories/${encodeURIComponent(id)}`
+        :`${API_BASE}/api/memories`,{
+          method:id?'PUT':'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({password,memory:next})});
+      const result=await response.json();
+      if(!response.ok||!result.ok)throw new Error(result.error||'思い出の品を保存できませんでした。');
+      const i=memories.findIndex(x=>x.id===next.id);
+      if(i>=0)memories[i]=next;else memories.push(next);
+      $('memoryForm').classList.add('hidden');$('memoryForm').innerHTML='';
+      renderMemories();renderSelection();renderCharacter();
+    }catch(error){
+      console.error('Memory save failed:',error);
+      alert(error.message||'思い出の品を保存できませんでした。');
+    }finally{
+      saveButton.disabled=false;
+      saveButton.textContent='保存';}};
+}
+async function removeMemory(id){
+  const memory=memories.find(item=>item.id===id);
+  if(!memory||!confirm(`「${memory.title}」を削除しますか？`))return;
+  const password=prompt('取得者のいずれかのキャラクターパスワードを入力してください。');
+  if(password===null)return;
+  if(!password.trim()){alert('パスワードが入力されていません。');return;}
+  try{
+    const response=await fetch(`${API_BASE}/api/memories/${encodeURIComponent(id)}`,{
+      method:'DELETE',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password})});
+    const result=await response.json();
+    if(!response.ok||!result.ok)throw new Error(result.error||'思い出の品を削除できませんでした。');
+    memories=memories.filter(item=>item.id!==id);
+    renderMemories();renderSelection();renderCharacter();
+  }catch(error){
+    console.error('Memory delete failed:',error);
+    alert(error.message||'思い出の品を削除できませんでした。');
+  }
 }
 function updateGM(){
   if(state.gmDetective===state.gmAssistant){state.gmAssistant=Object.keys(characters).find(id=>id!==state.gmDetective)||'Alice';fillGMSelects();}
@@ -485,6 +528,7 @@ async function saveAllCharacter(){
     $('saveAll').classList.add('hidden');
     renderSelection();
     renderCharacter();
+    renderMemories();
     alert('キャラクターシートを保存しました！');
   }catch(error){
     console.error('Character save failed:',error);
@@ -524,10 +568,23 @@ async function loadCharacters() {
     renderSelection();
     setRole('d');
     setMode('view');
-    setPage('select');  }
+    setPage('select');
+    renderMemories();  }
   catch (error) {
     console.error('Character load failed:', error);
     alert('キャラクターの読み込みに失敗しました。ページを再読み込みしてください。');}}
+async function loadMemories(){
+  try{
+    const response=await fetch(`${API_BASE}/api/memories`);
+    const data=await response.json();
+    if(!response.ok||!data.ok||!Array.isArray(data.memories)){
+      throw new Error(data.error||'思い出の品を読み込めませんでした。');}
+    memories=data.memories;
+    renderMemories();renderSelection();renderCharacter();
+  }catch(error){
+    console.error('Memory load failed:',error);
+    alert('思い出の品を読み込めませんでした。ページを再読み込みしてください。');}}
 loadCharacters();
+loadMemories();
 </script>
 </body></html>
