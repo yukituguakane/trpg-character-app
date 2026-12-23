@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ヨニンコンバータCS マニュアル</title>
+<style>
+:root{--bg:#f5f4f1;--panel:#fff;--ink:#252525;--muted:#777;--line:#dedbd4;--soft:#eeece7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;line-height:1.7}
+.app{max-width:860px;margin:auto;padding:24px 20px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.brand{font-size:20px;font-weight:800}
+.btn{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 13px;cursor:pointer;text-decoration:none;color:inherit;display:inline-block}
+.btn:hover{background:var(--soft)}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+h1{font-size:28px;margin:0 0 8px}
+h2{font-size:20px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:18px 0 6px}
+.small,.meta{color:var(--muted);font-size:13px}
+ul,ol{padding-left:1.3em}
+li{margin:4px 0}
+code{background:var(--soft);padding:1px 6px;border-radius:4px;font-size:0.95em}
+.toc a{color:inherit}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">ヨニンコンバータCS マニュアル</div>
+    <a class="btn" href="index.html">アプリに戻る</a>
+  </header>
+
+  <section class="card">
+    <h1>マニュアル</h1>
+    <p class="meta">このページは操作説明用です。内容は後から自由に書き換えてください。</p>
+  </section>
+
+  <section class="card toc">
+    <h2>目次</h2>
+    <ol>
+      <li><a href="#overview">概要</a></li>
+      <li><a href="#select">PLキャラクター選択</a></li>
+      <li><a href="#character">キャラクター画面</a></li>
+      <li><a href="#memory">思い出の品</a></li>
+      <li><a href="#gm">GM画面</a></li>
+      <li><a href="#password">パスワードについて</a></li>
+    </ol>
+  </section>
+
+  <section class="card" id="overview">
+    <h2>概要</h2>
+    <p>ヨニンコンバータCSは、4人用TRPGのキャラクターシートと「思い出の品」を共有・管理するためのアプリです。</p>
+    <ul>
+      <li>閲覧モード：シートの確認</li>
+      <li>編集モード：内容の変更（保存時にパスワードが必要）</li>
+    </ul>
+  </section>
+
+  <section class="card" id="select">
+    <h2>PLキャラクター選択</h2>
+    <p>自分が操作するキャラクターを選びます。選択中のキャラクターが、キャラクター画面・編集・思い出の品で共通して使われます。</p>
+  </section>
+
+  <section class="card" id="character">
+    <h2>キャラクター画面</h2>
+    <p>基本情報、ペアレベル、強い感情、技能、アクション、異常な癖 / ゲスト、自由メモなどを確認・編集できます。</p>
+    <h3>探偵 / 助手の切り替え</h3>
+    <p>上部のタブでロールを切り替えます。</p>
+    <h3>保存</h3>
+    <p>編集後は「変更を保存」を押し、キャラクターのパスワードを入力してください。</p>
+  </section>
+
+  <section class="card" id="memory">
+    <h2>思い出の品</h2>
+    <p>思い出の品を登録すると、取得者同士のペアレベルが上がります。</p>
+    <ul>
+      <li>取得者は複数人を選択できます</li>
+      <li>保存・削除時は、取得者のいずれかのパスワード（または管理者パスワード）が必要です</li>
+    </ul>
+  </section>
+
+  <section class="card" id="gm">
+    <h2>GM画面</h2>
+    <p>今回のセッションで使う探偵・助手を選び、技能・アクション・癖などを一覧で確認できます。</p>
+  </section>
+
+  <section class="card" id="password">
+    <h2>パスワードについて</h2>
+    <p>キャラクターごと（および管理者）にパスワードが設定されています。編集・保存時に入力します。</p>
+    <p class="small">※ パスワードを忘れた場合は管理者に問い合わせてください。</p>
+  </section>
+</div>
+</body>
+</html>
