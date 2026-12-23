@@ -23,6 +23,7 @@
     <button type="button" class="btn navpage active" data-page="select">PLキャラクター選択</button>
     <button type="button" class="btn navpage" data-page="char">キャラクター</button>
     <button type="button" class="btn navpage" data-page="mem">思い出の品</button>
+    <button type="button" class="btn" id="openManual">マニュアル</button>
     <button type="button" class="btn navpage" data-page="gm">GM画面</button>
   </div>
 </header>
@@ -584,6 +585,8 @@ async function loadMemories(){
   }catch(error){
     console.error('Memory load failed:',error);
     alert('思い出の品を読み込めませんでした。ページを再読み込みしてください。');}}
+  $('openManual').addEventListener('click', () => {
+  window.open('manual.html', '_blank');});
 loadCharacters();
 loadMemories();
 </script>
